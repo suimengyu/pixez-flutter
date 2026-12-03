@@ -46,6 +46,8 @@ import 'package:pixez_text_processing/pixez_text_processing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as Path;
 
+const String kNovelExportDir = 'PixEz';
+
 class NovelViewerPage extends ConsumerStatefulWidget {
   final int id;
   final Novel? novel;
@@ -720,13 +722,21 @@ class _NovelViewerPageState extends ConsumerState<NovelViewerPage> {
   void _export() async {
     if (_novelState.novelTextResponse == null) return;
     if (Platform.isAndroid) {
+      // 固定目錄匯出：不再彈 SAF 選擇器，直接寫到 Documents/<kNovelExportDir>/
+      // 想換資料夾，改本檔頂部的 kNovelExportDir 即可。
       final data = _novelState.novelTextResponse!.text;
-      final uri = await SAFPlugin.createFile(
-        "${_novelState.novel!.title.trim().toLegal()}.txt",
-        "application/txt",
-      );
-      await SAFPlugin.writeUri(uri!, utf8.encode(data));
-      BotToast.showText(text: "export success");
+      final fileName = "${_novelState.novel!.title.trim().toLegal()}.txt";
+      try {
+        final savedPath = await SAFPlugin.saveToDocuments(
+          kNovelExportDir,
+          fileName,
+          utf8.encode(data),
+        );
+        BotToast.showText(text: "export ${savedPath ?? fileName}");
+      } catch (e) {
+        LPrinter.d("novel export failed: $e");
+        BotToast.showText(text: "export failed: $e");
+      }
     } else if (Platform.isIOS) {
       final path = await getApplicationDocumentsDirectory();
       final dirPath = Path.join(path.path, "novel_export");
