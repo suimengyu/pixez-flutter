@@ -77,7 +77,7 @@ jobs:
           # Maven Central 偶发 429 限流，失败自动重试，避免整轮白跑
           for attempt in 1 2 3; do
             echo "== 编译尝试 $attempt/3 =="
-            if flutter build apk --release --no-pub; then
+            if flutter build apk --release --no-pub --target-platform android-arm64; then
               echo "build ok"
               exit 0
             fi
