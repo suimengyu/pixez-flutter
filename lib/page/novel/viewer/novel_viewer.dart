@@ -46,6 +46,8 @@ import 'package:pixez_text_processing/pixez_text_processing.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path/path.dart' as Path;
 
+const String kNovelExportDir = 'PixEz';
+
 class NovelViewerPage extends StatefulWidget {
   final int id;
   final NovelStore? novelStore;
@@ -713,39 +715,21 @@ class _NovelViewerPageState extends State<NovelViewerPage> {
   void _export() async {
     if (_novelStore.novelTextResponse == null) return;
     if (Platform.isAndroid) {
-      // final path = await getExternalStorageDirectory();
-      // if (path == null) return;
-      // final dirPath = Path.join(path.path, "novel_export");
-      // final dir = Directory(dirPath);
-      // if (!dir.existsSync()) {
-      //   dir.createSync(recursive: true);
-      // }
-      // final allPath = Path.join(dirPath, "All");
-      // final allDir = Directory(allPath);
-      // if (!allDir.existsSync()) {
-      //   allDir.createSync(recursive: true);
-      // }
-      // final novelDirPath =
-      //     Path.join(dirPath, _novelStore.novel!.title.trim().toLegal());
-      // final novelDir = Directory(novelDirPath);
-      // if (!novelDir.existsSync()) {
-      //   novelDir.createSync(recursive: true);
-      // }
-      // final fileInAllPath = Path.join(
-      //     allPath, "${_novelStore.novel!.title.trim().toLegal()}.txt");
-      // final filePath = Path.join(novelDirPath, "${_novelStore.novel!.id}.txt");
-      // final resultFile = File(filePath);
-      // final data = _novelStore.novelTextResponse!.text;
-      // resultFile.writeAsStringSync(data);
-      // File(fileInAllPath).writeAsStringSync(data);
-      // BotToast.showText(text: "export ${filePath}");
+      // 固定目錄匯出：不再彈 SAF 選擇器，直接寫到 Documents/<kNovelExportDir>/
+      // 想換資料夾，改本檔頂部的 kNovelExportDir 即可。
       final data = _novelStore.novelTextResponse!.text;
-      final uri = await SAFPlugin.createFile(
-        "${_novelStore.novel!.title.trim().toLegal()}.txt",
-        "application/txt",
-      );
-      await SAFPlugin.writeUri(uri!, utf8.encode(data));
-      BotToast.showText(text: "export success");
+      final fileName = "${_novelStore.novel!.title.trim().toLegal()}.txt";
+      try {
+        final savedPath = await SAFPlugin.saveToDocuments(
+          kNovelExportDir,
+          fileName,
+          utf8.encode(data),
+        );
+        BotToast.showText(text: "export ${savedPath ?? fileName}");
+      } catch (e) {
+        LPrinter.d("novel export failed: $e");
+        BotToast.showText(text: "export failed: $e");
+      }
     } else if (Platform.isIOS) {
       final path = await getApplicationDocumentsDirectory();
       final dirPath = Path.join(path.path, "novel_export");

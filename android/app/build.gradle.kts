@@ -87,7 +87,8 @@ android {
         buildConfigField("boolean", "IS_GOOGLEPLAY", isGooglePlay.toString())
         manifestPlaceholders["pixezIsGooglePlay"] = isGooglePlay
         ndk {
-            abiFilters.addAll(arrayOf("armeabi-v7a", "arm64-v8a", "x86_64"))
+            // 只保留 64 位元 ARM，建置時間與產物都縮到最小
+            abiFilters.addAll(arrayOf("arm64-v8a"))
         }
     }
 
@@ -97,8 +98,8 @@ android {
         abi {
             isEnable = !isBuildingBundle
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
