@@ -73,7 +73,19 @@ jobs:
           EOF
 
       - name: 编译 APK
-        run: flutter build apk --release --no-pub
+        run: |
+          # Maven Central 偶发 429 限流，失败自动重试，避免整轮白跑
+          for attempt in 1 2 3; do
+            echo "== 编译尝试 $attempt/3 =="
+            if flutter build apk --release --no-pub; then
+              echo "build ok"
+              exit 0
+            fi
+            echo "!! 第 $attempt 次失败，60 秒后重试"
+            sleep 60
+          done
+          echo "!! 三次编译均失败"
+          exit 1
 
       - name: 上传产物
         uses: actions/upload-artifact@v4
