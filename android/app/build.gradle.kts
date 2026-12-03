@@ -96,7 +96,8 @@ android {
 
     splits {
         abi {
-            isEnable = !isBuildingBundle
+            // 單一 ABI 不需要 split；ABI 由 flutter build --target-platform 控制
+            isEnable = false
             reset()
             include("arm64-v8a")
             isUniversalApk = false
