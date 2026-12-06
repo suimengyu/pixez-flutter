@@ -111,6 +111,8 @@ android {
                 keyPassword = keystoreProperties["keyPassword"] as String
                 storeFile = keystoreProperties["storeFile"]?.let { file(it) }
                 storePassword = keystoreProperties["storePassword"] as String
+                // PKCS12 金钥库（CI 用的 release 金钥）需要显式指定类型，缺省是 JKS
+                keystoreProperties["storeType"]?.let { storeType = it as String }
             }
         }
     }
