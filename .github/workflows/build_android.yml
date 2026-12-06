@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: 签出仓库
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -27,12 +27,9 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Flutter 3.47.9
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.9'
-          channel: stable
-          cache: true
+      # Flutter 版本由 mise.toml 决定，跟主线保持一致
+      - name: 初始化 mise
+        uses: jdx/mise-action@v5
 
       - name: 安装 Rust Android target（rhttp 需要，仅 arm64）
         run: |
@@ -49,7 +46,7 @@ jobs:
           flutter doctor -v
 
       - name: 还原依赖
-        run: flutter pub get --enforce-lockfile
+        run: flutter pub get --no-example --enforce-lockfile
 
       - name: 生成代码 (rhttp)
         working-directory: plugins/rhttp/rhttp
@@ -88,7 +85,7 @@ jobs:
           exit 1
 
       - name: 上传产物
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pixez-apk
           path: build/app/outputs/flutter-apk/*.apk
