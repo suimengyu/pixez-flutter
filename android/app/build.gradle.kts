@@ -95,10 +95,11 @@ android {
 
     splits {
         abi {
-            isEnable = !isBuildingBundle
+            // 單一 ABI 不需要 split；ABI 由 flutter build --target-platform 控制
+            isEnable = false
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
@@ -109,6 +110,8 @@ android {
                 keyPassword = keystoreProperties["keyPassword"] as String
                 storeFile = keystoreProperties["storeFile"]?.let { file(it) }
                 storePassword = keystoreProperties["storePassword"] as String
+                // PKCS12 金钥库（CI 用的 release 金钥）需要显式指定类型，缺省是 JKS
+                keystoreProperties["storeType"]?.let { storeType = it as String }
             }
         }
     }
