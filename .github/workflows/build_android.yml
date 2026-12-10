@@ -116,6 +116,14 @@ jobs:
         run: |
           APK=$(ls build/app/outputs/flutter-apk/*.apk | head -1)
           echo "APK: $APK"
+          # 硬性检查：产物只能有 arm64-v8a，出现其它 ABI 就让整轮失败，避免发错包
+          EXTRA_ABI=$(unzip -l "$APK" | grep -oE 'lib/(armeabi|armeabi-v7a|x86|x86_64|mips|mips64)/' | sort -u || true)
+          if [ -n "$EXTRA_ABI" ]; then
+            echo "!! 产物含非 arm64 ABI："
+            echo "$EXTRA_ABI"
+            exit 1
+          fi
+          echo "OK: 产物只含 arm64-v8a"
           APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
           if [ -n "$APKSIGNER" ]; then
             echo "== 签章证书 =="

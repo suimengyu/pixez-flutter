@@ -140,6 +140,10 @@ android {
         packaging {
             jniLibs {
                 useLegacyPackaging = true
+                // 只出 arm64：插件帶的預編譯 .so 會把 32 位元 / x86_64 版本一起打包進來，
+                // ndk.abiFilters 擋不住它們（實測仍會出現 lib/armeabi-v7a 與 lib/x86_64），
+                // 只能在打包階段按路徑排除。
+                excludes.addAll(listOf("lib/armeabi-v7a/**", "lib/x86_64/**"))
             }
         }
     }
